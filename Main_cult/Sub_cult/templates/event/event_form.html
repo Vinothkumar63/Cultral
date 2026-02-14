@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Event - Cultural Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-plus"></i> 
+                        {% if form.instance.pk %}Edit Event{% else %}Create New Event{% endif %}
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>Error!</strong>
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">Event Title *</label>
+                            {{ form.title }}
+                            <small class="form-text text-muted">Enter the name of your event</small>
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.title.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                            {{ form.description }}
+                            <small class="form-text text-muted">Provide a detailed description of the event</small>
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">Date *</label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.time.id_for_label }}" class="form-label">Time *</label>
+                                {{ form.time }}
+                                {% if form.time.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.time.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Venue -->
+                        <div class="mb-3">
+                            <label for="{{ form.venue.id_for_label }}" class="form-label">Venue *</label>
+                            {{ form.venue }}
+                            <small class="form-text text-muted">Location where the event will be held</small>
+                            {% if form.venue.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.venue.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Seat Limit -->
+                        <div class="mb-3">
+                            <label for="{{ form.seat_limit.id_for_label }}" class="form-label">Seat Limit</label>
+                            {{ form.seat_limit }}
+                            <small class="form-text text-muted">Maximum number of registrations (0 for unlimited)</small>
+                            {% if form.seat_limit.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.seat_limit.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Poster -->
+                        <div class="mb-3">
+                            <label for="{{ form.poster.id_for_label }}" class="form-label">Event Poster</label>
+                            <div class="input-group">
+                                <input type="file" class="form-control {% if form.poster.errors %}is-invalid{% endif %}" 
+                                       id="{{ form.poster.id_for_label }}" name="poster" accept="image/*">
+                            </div>
+                            <small class="form-text text-muted">Upload a poster/banner image for your event</small>
+                            {% if form.poster.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.poster.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Current Poster Preview -->
+                        {% if form.instance.poster %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Poster</label>
+                                <div class="card">
+                                    <img src="{{ form.instance.poster.url }}" alt="Current Poster" class="card-img">
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="fas fa-save"></i> 
+                                {% if form.instance.pk %}Update Event{% else %}Create Event{% endif %}
+                            </button>
+                            {% if request.user.is_authenticated and request.user.role == 'staff' %}
+                                <a href="{% url 'Sub_cult:staff_dashboard' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{% url 'Sub_cult:event_list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

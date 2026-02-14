@@ -1,0 +1,75 @@
+<div class="col-md-6 col-lg-4 mb-4">
+    <div class="card h-100 event-card shadow-sm hover-shadow">
+        {% if event.poster %}
+            <img src="{{ event.poster.url }}" class="card-img-top event-poster" alt="{{ event.title }}">
+        {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-image" style="font-size: 3rem; color: #ccc;"></i>
+            </div>
+        {% endif %}
+        
+        <div class="card-body">
+            <h5 class="card-title text-truncate">{{ event.title }}</h5>
+            
+            <p class="card-text text-muted small">
+                {{ event.description|truncatewords:20 }}
+            </p>
+            
+            <div class="event-details">
+                <div class="mb-2">
+                    <span class="badge bg-info">
+                        <i class="fas fa-calendar-alt"></i> {{ event.date|date:"d M Y" }}
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-warning">
+                        <i class="fas fa-clock"></i> {{ event.time|time:"H:i" }}
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-secondary">
+                        <i class="fas fa-map-marker-alt"></i> {{ event.venue }}
+                    </span>
+                </div>
+                
+                {% if event.seat_limit > 0 %}
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-users"></i> 
+                            Seats Available: <strong>{{ available_seats }}</strong> / {{ event.seat_limit }}
+                        </small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card-footer bg-white border-top">
+            <div class="d-grid gap-2">
+                {% if event.is_registered %}
+                    <a href="{% url 'Sub_cult:event_detail' event.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-check-circle"></i> Registered
+                    </a>
+                {% else %}
+                    {% if request.user.is_authenticated and request.user.is_student %}
+                        {% if event.can_register %}
+                            <form method="post" action="{% url 'Sub_cult:register_event' event.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                    <i class="fas fa-plus-circle"></i> Register Now
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>
+                                <i class="fas fa-ban"></i> Registration Closed
+                            </button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'Sub_cult:student_login' %}?next={{ request.get_full_path }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-sign-in-alt"></i> Login to Register
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

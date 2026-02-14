@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - Cultural Hub{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h1 class="card-title mb-0">
+                            <i class="fas fa-graduation-cap"></i> Welcome, {{ user.username }}!
+                        </h1>
+                        <div>
+                            <a href="{% url 'Sub_cult:logout' %}" class="btn btn-sm btn-light">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    <p class="card-text">Explore and register for exciting cultural events</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Events Registered</h5>
+                    <h2 class="text-primary">{{ registered_events_count }}</h2>
+                    <p class="text-muted">Total registrations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Upcoming Events</h5>
+                    <h2 class="text-success">{{ upcoming_events_count }}</h2>
+                    <p class="text-muted">Available to join</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">College</h5>
+                    <h5 class="text-info">{{ student_profile.college.name }}</h5>
+                    <p class="text-muted">Register No: {{ student_profile.register_no }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Registrations Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bookmark"></i> My Event Registrations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if registered_events %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Event Title</th>
+                                        <th>Date & Time</th>
+                                        <th>Venue</th>
+                                        <th>Registered On</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for registration in registered_events %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ registration.event.title }}</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-calendar"></i> {{ registration.event.date|date:"d M Y" }}<br>
+                                                <i class="fas fa-clock"></i> {{ registration.event.time|time:"H:i" }}
+                                            </td>
+                                            <td>{{ registration.event.venue }}</td>
+                                            <td>{{ registration.registered_on|date:"d M Y H:i" }}</td>
+                                            <td>
+                                                <a href="{% url 'Sub_cult:event_detail' registration.event.id %}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> You haven't registered for any events yet. 
+                            <a href="{% url 'Sub_cult:event_list' %}">Browse events</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Browse Events Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt"></i> Upcoming Events You Can Join
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if available_events %}
+                        <div class="row">
+                            {% for event in available_events %}
+                                {% include 'student/event_card.html' %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> No upcoming events available at the moment.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

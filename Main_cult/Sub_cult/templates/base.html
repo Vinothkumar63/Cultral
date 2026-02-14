@@ -1,0 +1,75 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Toast container adjustments */
+        #toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1100;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast container for Django messages -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="6000">
+                    <div class="toast-header {% if message.tags %}bg-{{ message.tags }} text-white{% endif %}">
+                        <strong class="me-auto">{% if message.level_tag %}{{ message.level_tag|title }}{% else %}Notice{% endif %}</strong>
+                        <small class="text-muted ms-2">now</small>
+                        <button type="button" class="btn-close btn-close-white ms-2 mb-1" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container-fluid">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Map Django message tags to toast header background classes
+        (function() {
+            // Find all toasts in the container and show them
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toasts = container.querySelectorAll('.toast');
+            toasts.forEach(function(t) {
+                // If the header didn't get a class via tags, try to map common tags
+                const header = t.querySelector('.toast-header');
+                if (header && !/bg-/.test(header.className)) {
+                    // inspect message text to decide class (fallback)
+                    const body = t.querySelector('.toast-body');
+                    if (body) {
+                        const text = body.textContent.toLowerCase();
+                        if (text.includes('success') || text.includes('created') || text.includes('logged')) {
+                            header.classList.add('bg-success', 'text-white');
+                        } else if (text.includes('error') || text.includes('failed') || text.includes('invalid')) {
+                            header.classList.add('bg-danger', 'text-white');
+                        } else if (text.includes('warning')) {
+                            header.classList.add('bg-warning');
+                        } else {
+                            header.classList.add('bg-primary', 'text-white');
+                        }
+                    }
+                }
+                const toast = new bootstrap.Toast(t);
+                toast.show();
+            });
+        })();
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
